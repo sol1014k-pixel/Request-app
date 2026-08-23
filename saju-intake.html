@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>사주 상담 접수</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:      #14182B; /* 묵빛 배경 */
+    --ink-2:    #1D2340; /* 배경 그라데이션 보조 */
+    --hanji:    #F4EEDD; /* 한지 카드 */
+    --hanji-2:  #ECE3CB; /* 한지 음영 */
+    --gold:     #C9A227; /* 금박 */
+    --gold-lt:  #E7C766;
+    --seal:     #A6314B; /* 단청 붉은 인장색 */
+    --text-ink: #211B14; /* 묵색 본문 */
+    --text-dim: #7A7263; /* 회묵 보조 텍스트 */
+    --line:     #D9CFB2;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(ellipse at 50% -10%, #2A2F55 0%, transparent 55%),
+      linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+    font-family:'Noto Sans KR', sans-serif;
+    color:var(--text-ink);
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+    overflow-x:hidden;
+  }
+  /* 은은한 별빛 텍스처 */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(1px 1px at 20% 20%, rgba(255,255,255,.35) 0, transparent 100%),
+      radial-gradient(1px 1px at 70% 8%, rgba(255,255,255,.25) 0, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 30%, rgba(255,255,255,.3) 0, transparent 100%),
+      radial-gradient(1px 1px at 40% 60%, rgba(255,255,255,.18) 0, transparent 100%),
+      radial-gradient(1px 1px at 10% 75%, rgba(255,255,255,.22) 0, transparent 100%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{ width:100%; max-width:430px; position:relative; z-index:1; }
+
+  /* ---------- 헤더 ---------- */
+  .eyebrow{
+    text-align:center;
+    color:var(--gold-lt);
+    letter-spacing:.35em;
+    font-size:11px;
+    font-weight:500;
+    margin:6px 0 10px;
+  }
+  h1.title{
+    font-family:'Song Myung', serif;
+    text-align:center;
+    color:#F7F2E2;
+    font-size:32px;
+    line-height:1.35;
+    margin:0 0 8px;
+    letter-spacing:.02em;
+  }
+  p.sub{
+    text-align:center;
+    color:#B9B6CE;
+    font-size:13.5px;
+    line-height:1.6;
+    margin:0 0 26px;
+    padding:0 10px;
+  }
+
+  /* ---------- 사주(四柱) 네 기둥 히어로 ---------- */
+  .pillars{
+    display:flex; justify-content:center; align-items:flex-end;
+    gap:12px; margin:0 0 30px;
+  }
+  .pillar{
+    width:60px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .pillar .stick{
+    width:100%; height:96px;
+    border-radius:8px;
+    background:linear-gradient(180deg, #232848 0%, #1A1E38 100%);
+    border:1px solid #34395E;
+    position:relative;
+    overflow:hidden;
+    transition:box-shadow .5s ease, border-color .5s ease;
+  }
+  .pillar .stick::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:0%;
+    background:linear-gradient(180deg, var(--gold-lt) 0%, var(--gold) 100%);
+    transition:height .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .pillar.lit .stick::after{ height:100%; }
+  .pillar.lit .stick{
+    border-color:var(--gold-lt);
+    box-shadow:0 0 18px rgba(201,162,39,.45);
+  }
+  .pillar.unknown .stick::after{
+    height:100%;
+    background:linear-gradient(180deg, #6b6558 0%, #504b40 100%);
+  }
+  .pillar .mark{
+    font-family:'Song Myung', serif;
+    font-size:15px;
+    color:#8B87A8;
+    transition:color .5s ease;
+  }
+  .pillar.lit .mark{ color:#F7E9B8; }
+  .pillar.unknown .mark{ color:#B9B3A0; }
+  .pillar .label{
+    font-size:10.5px;
+    color:#7B78A0;
+    letter-spacing:.05em;
+  }
+
+  /* ---------- 카드 ---------- */
+  .card{
+    background:var(--hanji);
+    border-radius:20px;
+    padding:26px 22px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+    position:relative;
+  }
+  .card::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px solid rgba(33,27,20,.12);
+    border-radius:14px;
+    pointer-events:none;
+  }
+
+  .field{ margin-bottom:22px; }
+  .field:last-of-type{ margin-bottom:8px; }
+  label.flabel{
+    display:block;
+    font-size:13px;
+    font-weight:700;
+    color:var(--text-ink);
+    margin-bottom:9px;
+  }
+  label.flabel .req{ color:var(--seal); margin-left:3px; }
+  label.flabel .opt{
+    color:var(--text-dim); font-weight:500; font-size:11.5px; margin-left:6px;
+  }
+
+  input[type="text"], input[type="date"], input[type="email"], input[type="tel"]{
+    width:100%;
+    padding:13px 14px;
+    font-size:16px;
+    font-family:'Noto Sans KR', sans-serif;
+    border:1.5px solid var(--line);
+    border-radius:11px;
+    background:#FBF8EF;
+    color:var(--text-ink);
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(201,162,39,.18);
+  }
+  input::placeholder{ color:#B3AA92; }
+
+  /* 양력/음력, 시간 토글 스위치 */
+  .toggle-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:10px;
+  }
+  .toggle-row .toggle-text{ font-size:12.5px; color:var(--text-dim); }
+  .switch{
+    position:relative; width:96px; height:34px;
+    background:#E7DDBF; border-radius:999px;
+    border:1px solid var(--line);
+    cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center;
+  }
+  .switch .knob{
+    position:absolute; top:2px; left:2px;
+    width:46px; height:28px;
+    background:linear-gradient(180deg, var(--gold-lt), var(--gold));
+    border-radius:999px;
+    transition:left .25s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 2px 6px rgba(0,0,0,.2);
+  }
+  .switch.on .knob{ left:48px; }
+  .switch .opt-label{
+    width:50%; text-align:center;
+    font-size:11.5px; font-weight:700;
+    color:var(--text-dim); z-index:1;
+    pointer-events:none;
+  }
+  .switch.on .opt-label:first-child,
+  .switch:not(.on) .opt-label:last-child{ color:#A69B7C; }
+  .switch.on .opt-label:last-child,
+  .switch:not(.on) .opt-label:first-child{ color:var(--text-ink); }
+
+  .time-known-row{
+    display:flex; align-items:center; justify-content:space-between;
+    background:#EFE7CE; border-radius:11px; padding:11px 14px;
+    margin-bottom:12px;
+  }
+  .time-known-row span{ font-size:13px; font-weight:600; color:var(--text-ink); }
+  .mini-switch{
+    position:relative; width:46px; height:26px;
+    background:#D8CBA2; border-radius:999px; cursor:pointer; flex-shrink:0;
+  }
+  .mini-switch .knob{
+    position:absolute; top:2px; left:2px; width:22px; height:22px;
+    background:#FBF8EF; border-radius:50%;
+    transition:left .2s ease; box-shadow:0 1px 3px rgba(0,0,0,.25);
+  }
+  .mini-switch.on{ background:var(--gold); }
+  .mini-switch.on .knob{ left:22px; }
+
+  .sijin-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    max-height:1000px; overflow:hidden;
+    transition:max-height .35s ease, opacity .3s ease, margin .3s ease;
+  }
+  .sijin-grid.hidden{ max-height:0; opacity:0; margin:0; }
+  .sijin-btn{
+    border:1.5px solid var(--line);
+    background:#FBF8EF;
+    border-radius:10px;
+    padding:9px 4px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .sijin-btn .nm{ font-family:'Gowun Batang', serif; font-size:14px; font-weight:700; color:var(--text-ink); }
+  .sijin-btn .tm{ display:block; font-size:9.5px; color:var(--text-dim); margin-top:2px; }
+  .sijin-btn.active{
+    background:linear-gradient(180deg, var(--gold-lt), var(--gold));
+    border-color:var(--gold);
+  }
+  .sijin-btn.active .nm, .sijin-btn.active .tm{ color:#2A1E05; }
+
+  .unknown-note{
+    font-size:12px; color:var(--text-dim); line-height:1.6;
+    background:#EFE7CE; border-radius:10px; padding:10px 12px;
+  }
+
+  /* ---------- 제출 버튼 ---------- */
+  .submit-btn{
+    width:100%;
+    margin-top:6px;
+    padding:16px;
+    border:none;
+    border-radius:13px;
+    background:linear-gradient(180deg, #2A2F55, #181C36);
+    color:#F4EEDD;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size:15.5px;
+    font-weight:700;
+    letter-spacing:.02em;
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(20,24,43,.35);
+    transition:transform .12s ease, box-shadow .12s ease, opacity .2s ease;
+  }
+  .submit-btn:active{ transform:translateY(1px) scale(.995); }
+  .submit-btn:disabled{ opacity:.6; cursor:default; }
+
+  .footnote{
+    text-align:center; font-size:11px; color:#8D87A8;
+    margin-top:16px; line-height:1.6;
+  }
+
+  /* ---------- 결과(도장) 오버레이 ---------- */
+  .result-wrap{
+    margin-top:16px;
+    display:none;
+    align-items:center; gap:12px;
+    background:#FBF8EF; border:1.5px solid var(--line);
+    border-radius:13px; padding:14px 16px;
+  }
+  .result-wrap.show{ display:flex; }
+  .seal-stamp{
+    width:46px; height:46px; flex-shrink:0;
+    border:3px solid var(--seal);
+    border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--seal);
+    font-family:'Song Myung', serif;
+    font-size:13px;
+    transform:rotate(-8deg) scale(0);
+    transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .result-wrap.show .seal-stamp{ transform:rotate(-8deg) scale(1); }
+  .result-text .rt-title{ font-weight:700; font-size:13.5px; color:var(--text-ink); }
+  .result-text .rt-sub{ font-size:12px; color:var(--text-dim); margin-top:3px; line-height:1.5; }
+
+  .error-msg{
+    display:none;
+    margin-top:10px;
+    font-size:12.5px; color:var(--seal);
+    background:rgba(166,49,75,.08);
+    border:1px solid rgba(166,49,75,.25);
+    border-radius:10px; padding:9px 12px;
+  }
+  .error-msg.show{ display:block; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="eyebrow">四 柱 相 談</div>
+  <h1 class="title">사주 상담 접수</h1>
+  <p class="sub">이름과 태어난 날짜·시간을 남겨주시면<br>확인 후 순서대로 연락드릴게요.</p>
+
+  <!-- 네 기둥(년주·월주·일주·시주) 진행 표시 -->
+  <div class="pillars">
+    <div class="pillar" id="pillar-year">
+      <div class="stick"></div>
+      <div class="mark">年</div>
+      <div class="label">년주</div>
+    </div>
+    <div class="pillar" id="pillar-month">
+      <div class="stick"></div>
+      <div class="mark">月</div>
+      <div class="label">월주</div>
+    </div>
+    <div class="pillar" id="pillar-day">
+      <div class="stick"></div>
+      <div class="mark">日</div>
+      <div class="label">일주</div>
+    </div>
+    <div class="pillar" id="pillar-hour">
+      <div class="stick"></div>
+      <div class="mark">時</div>
+      <div class="label">시주</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <form id="sajuForm">
+
+      <div class="field">
+        <label class="flabel" for="name">이름<span class="req">*</span></label>
+        <input type="text" id="name" placeholder="예: 홍길동" required>
+      </div>
+
+      <div class="field">
+        <label class="flabel">생년월일<span class="req">*</span></label>
+        <div class="toggle-row">
+          <span class="toggle-text">달력 기준</span>
+          <div class="switch" id="calendarSwitch">
+            <span class="opt-label">양력</span>
+            <span class="opt-label">음력</span>
+            <div class="knob"></div>
+          </div>
+        </div>
+        <input type="date" id="birthdate" required>
+      </div>
+
+      <div class="field">
+        <label class="flabel">태어난 시간<span class="opt">(모르셔도 접수 가능해요)</span></label>
+        <div class="time-known-row">
+          <span>출생 시간을 알고 있어요</span>
+          <div class="mini-switch on" id="timeKnownSwitch"><div class="knob"></div></div>
+        </div>
+
+        <div class="sijin-grid" id="sijinGrid">
+          <!-- JS가 12 시진 버튼을 채웁니다 -->
+        </div>
+
+        <div class="unknown-note" id="unknownNote" style="display:none;">
+          출생 시간을 모르는 상태로 접수돼요. 상담 중에 대략적인 시간을 함께 확인해 드릴게요.
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="flabel" for="contact">연락받으실 이메일 또는 연락처<span class="opt">(선택)</span></label>
+        <input type="text" id="contact" placeholder="답변받으실 이메일 또는 전화번호">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">상담 접수 요청</button>
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="result-wrap" id="resultWrap">
+        <div class="seal-stamp">접수</div>
+        <div class="result-text">
+          <div class="rt-title">접수가 완료됐어요</div>
+          <div class="rt-sub" id="resultSub">확인 후 순서대로 연락드릴게요.</div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <p class="footnote">입력하신 정보는 상담 목적에만 사용되며<br>상담 배정 후 안전하게 처리됩니다.</p>
+
+</div>
+
+<!-- ===================== EmailJS 설정 =====================
+  1) https://www.emailjs.com 가입 → Email Services 에서 Gmail 등 연결 → SERVICE_ID 확인
+  2) Email Templates 에서 새 템플릿 생성 (받는 메일 주소는 템플릿의 "To Email"에 지정) → TEMPLATE_ID 확인
+     템플릿 변수 예: {{name}} {{calendar_type}} {{birthdate}} {{birth_time}} {{contact}}
+  3) Account → General 에서 Public Key 확인
+  4) 아래 세 값을 채워넣으면 완전 자동 전송됩니다.
+======================================================= -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  const EMAILJS_SERVICE_ID  = "service_ipwfboj";
+  const EMAILJS_TEMPLATE_ID = "template_qke6lyt";
+  const EMAILJS_PUBLIC_KEY  = "6p_8zx8FTh7Gwa78W";
+  // EmailJS 연동이 안 될 때(또는 설정 전) 대체로 열릴 메일 주소
+  const FALLBACK_EMAIL = "umuling@naver.com";
+
+  try{
+    if (window.emailjs && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY") {
+      emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
+  }catch(e){ console.warn("EmailJS 초기화 실패", e); }
+
+  // ---------- 12 시진 데이터 ----------
+  const SIJIN = [
+    { id:"ja",  nm:"자시", tm:"23:30-01:29" },
+    { id:"chuk",nm:"축시", tm:"01:30-03:29" },
+    { id:"in",  nm:"인시", tm:"03:30-05:29" },
+    { id:"myo", nm:"묘시", tm:"05:30-07:29" },
+    { id:"jin", nm:"진시", tm:"07:30-09:29" },
+    { id:"sa",  nm:"사시", tm:"09:30-11:29" },
+    { id:"o",   nm:"오시", tm:"11:30-13:29" },
+    { id:"mi",  nm:"미시", tm:"13:30-15:29" },
+    { id:"sin", nm:"신시", tm:"15:30-17:29" },
+    { id:"yu",  nm:"유시", tm:"17:30-19:29" },
+    { id:"sul", nm:"술시", tm:"19:30-21:29" },
+    { id:"hae", nm:"해시", tm:"21:30-23:29" },
+  ];
+
+  const sijinGrid = document.getElementById("sijinGrid");
+  SIJIN.forEach(s=>{
+    const btn = document.createElement("div");
+    btn.className = "sijin-btn";
+    btn.dataset.id = s.id;
+    btn.innerHTML = `<span class="nm">${s.nm}</span><span class="tm">${s.tm}</span>`;
+    btn.addEventListener("click", ()=>{
+      document.querySelectorAll(".sijin-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      state.sijin = s;
+      updatePillars();
+    });
+    sijinGrid.appendChild(btn);
+  });
+
+  // ---------- 상태 ----------
+  const state = {
+    calendarType: "solar", // solar | lunar
+    timeKnown: true,
+    sijin: null,
+  };
+
+  // 양력/음력 토글
+  const calendarSwitch = document.getElementById("calendarSwitch");
+  calendarSwitch.addEventListener("click", ()=>{
+    calendarSwitch.classList.toggle("on");
+    state.calendarType = calendarSwitch.classList.contains("on") ? "lunar" : "solar";
+  });
+
+  // 시간 아는지 여부 토글
+  const timeKnownSwitch = document.getElementById("timeKnownSwitch");
+  const unknownNote = document.getElementById("unknownNote");
+  timeKnownSwitch.addEventListener("click", ()=>{
+    timeKnownSwitch.classList.toggle("on");
+    state.timeKnown = timeKnownSwitch.classList.contains("on");
+    sijinGrid.classList.toggle("hidden", !state.timeKnown);
+    unknownNote.style.display = state.timeKnown ? "none" : "block";
+    updatePillars();
+  });
+
+  // 이름/생년월일 변화 감지
+  const nameInput = document.getElementById("name");
+  const dateInput = document.getElementById("birthdate");
+  nameInput.addEventListener("input", updatePillars);
+  dateInput.addEventListener("input", updatePillars);
+
+  // ---------- 네 기둥 표시 갱신 ----------
+  function updatePillars(){
+    const hasDate = !!dateInput.value;
+    let y=false, m=false, d=false;
+    if (hasDate) { y = m = d = true; } // 날짜 하나로 년/월/일 세 기둥 동시 확정
+
+    setPillar("pillar-year", y);
+    setPillar("pillar-month", m);
+    setPillar("pillar-day", d);
+
+    const hourPillar = document.getElementById("pillar-hour");
+    hourPillar.classList.remove("lit","unknown");
+    if (!state.timeKnown){
+      hourPillar.classList.add("unknown");
+    } else if (state.sijin){
+      hourPillar.classList.add("lit");
+    }
+  }
+  function setPillar(id, on){
+    const el = document.getElementById(id);
+    el.classList.toggle("lit", !!on);
+  }
+
+  // ---------- 제출 ----------
+  const form = document.getElementById("sajuForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const errorMsg = document.getElementById("errorMsg");
+  const resultWrap = document.getElementById("resultWrap");
+  const resultSub = document.getElementById("resultSub");
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    errorMsg.classList.remove("show");
+
+    const name = nameInput.value.trim();
+    const birthdate = dateInput.value;
+    const contact = document.getElementById("contact").value.trim();
+
+    if (!name || !birthdate){
+      errorMsg.textContent = "이름과 생년월일을 입력해 주세요.";
+      errorMsg.classList.add("show");
+      return;
+    }
+    if (state.timeKnown && !state.sijin){
+      errorMsg.textContent = "태어난 시간을 선택하시거나, '출생 시간을 알고 있어요'를 꺼서 모름으로 접수해 주세요.";
+      errorMsg.classList.add("show");
+      return;
+    }
+
+    const calendarLabel = state.calendarType === "lunar" ? "음력" : "양력";
+    const birthTimeLabel = state.timeKnown && state.sijin
+      ? `${state.sijin.nm} (${state.sijin.tm})`
+      : "모름";
+
+    const templateParams = {
+      name: name,
+      calendar_type: calendarLabel,
+      birthdate: birthdate,
+      birth_time: birthTimeLabel,
+      contact: contact || "미기재",
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "접수 중...";
+
+    const finish = (ok)=>{
+      submitBtn.disabled = false;
+      submitBtn.textContent = "상담 접수 요청";
+      if (ok){
+        resultSub.textContent = contact
+          ? "확인 후 남겨주신 연락처로 안내드릴게요."
+          : "확인 후 순서대로 연락드릴게요.";
+        resultWrap.classList.add("show");
+        form.querySelectorAll("input").forEach(i=>i.disabled = true);
+        document.querySelectorAll(".sijin-btn").forEach(b=>b.style.pointerEvents="none");
+        calendarSwitch.style.pointerEvents="none";
+        timeKnownSwitch.style.pointerEvents="none";
+        submitBtn.style.display="none";
+      }
+    };
+
+    const sendMailtoFallback = ()=>{
+      const subject = encodeURIComponent(`[사주 상담 접수] ${name}`);
+      const body = encodeURIComponent(
+        `이름: ${name}\n` +
+        `달력 기준: ${calendarLabel}\n` +
+        `생년월일: ${birthdate}\n` +
+        `태어난 시간: ${birthTimeLabel}\n` +
+        `연락처: ${contact || "미기재"}`
+      );
+      window.location.href = `mailto:${FALLBACK_EMAIL}?subject=${subject}&body=${body}`;
+      finish(true);
+    };
+
+    const emailjsReady = window.emailjs && EMAILJS_SERVICE_ID !== "YOUR_SERVICE_ID"
+      && EMAILJS_TEMPLATE_ID !== "YOUR_TEMPLATE_ID" && EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY";
+
+    if (emailjsReady){
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(()=> finish(true))
+        .catch((err)=>{
+          console.warn("EmailJS 전송 실패, mailto로 대체합니다.", err);
+          sendMailtoFallback();
+        });
+    } else {
+      // EmailJS 설정 전이거나 스크립트 로드가 차단된 경우
+      sendMailtoFallback();
+    }
+  });
+
+  // 초기 렌더
+  sijinGrid.classList.remove("hidden");
+  updatePillars();
+</script>
+
+</body>
+</html>
